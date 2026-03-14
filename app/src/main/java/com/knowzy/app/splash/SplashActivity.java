@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.knowzy.app.MainActivity;
 import com.knowzy.app.R;
+import com.knowzy.app.home.HomeActivity;
 
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -34,7 +35,7 @@ public class SplashActivity extends AppCompatActivity {
 
         new Handler().postDelayed(() -> {
 
-            startActivity(new Intent(this, MainActivity.class));
+            startActivity(new Intent(this, HomeActivity.class));
             finish();
 
         }, 3500);

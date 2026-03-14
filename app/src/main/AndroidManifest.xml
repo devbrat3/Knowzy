@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.knowzy.app">
 
+    <uses-permission android:name="android.permission.CAMERA"/>
+
     <application
         android:allowBackup="true"
         android:label="Knowzy"
@@ -24,6 +26,27 @@
         <activity
             android:name=".MainActivity"
             android:exported="false"/>
+
+        <activity android:name=".onboarding.OnboardingActivity" />
+        <activity android:name=".settings.SettingsActivity" />
+
+        <activity
+            android:name=".history.HistoryActivity"
+            android:exported="false"/>
+
+        <activity
+            android:name=".summary.SummaryActivity"
+            android:exported="false"/>
+
+        <activity
+            android:name=".explanation.ExplanationActivity"
+            android:exported="false"/>
+
+        <activity
+            android:name=".scanner.ScannerActivity"
+            android:exported="false"/>
+
+        <activity android:name=".home.HomeActivity" />
 
     </application>
 
