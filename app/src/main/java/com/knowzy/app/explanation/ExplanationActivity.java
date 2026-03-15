@@ -11,8 +11,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.knowzy.app.R;
 import com.knowzy.app.scanner.ScannerActivity;
 import com.knowzy.app.utils.AIHelper;
+import com.knowzy.app.utils.AIResponseCallback;
 import com.knowzy.app.data.AppDatabase;
 import com.knowzy.app.data.HistoryItem;
+import com.knowzy.app.utils.TextStreamer;
 
 import android.widget.Button;
 import android.widget.TextView;
@@ -25,6 +27,8 @@ public class ExplanationActivity extends AppCompatActivity {
     Button copyButton;
     Button askNewButton;
 
+    String generatedExplanation = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
@@ -36,29 +40,42 @@ public class ExplanationActivity extends AppCompatActivity {
         copyButton = findViewById(R.id.copyExplanation);
         askNewButton = findViewById(R.id.askNew);
 
-        String question = getIntent().getStringExtra("QUESTION_TEXT");
+        String q = getIntent().getStringExtra("QUESTION_TEXT");
 
-        if(question == null) question = "No question received";
+        if(q == null) q = "No question received";
+
+        final String question = q;
 
         questionText.setText(question);
 
-        // Generate explanation using AIHelper
-        String explanation = AIHelper.generateExplanation(question);
+        explanationText.setText("Generating explanation...");
 
-        explanationText.setText(explanation);
+        AIHelper.generateExplanation(question, new AIResponseCallback() {
 
-        // Save to Room database
-        HistoryItem item = new HistoryItem();
-        item.type = "Explanation";
-        item.text = question;
-        item.result = explanation;
-        item.timestamp = System.currentTimeMillis();
+            @Override
+            public void onSuccess(String result) {
 
-        AppDatabase.getInstance(this)
-                .historyDao()
-                .insert(item);
+                runOnUiThread(() -> {
 
-        copyButton.setOnClickListener(v -> copyExplanation(explanation));
+                    generatedExplanation = result;
+
+                    TextStreamer.stream(explanationText, result, 10);
+
+                    saveToHistory(question, result);
+                });
+            }
+
+            @Override
+            public void onError(String error) {
+
+                runOnUiThread(() -> {
+
+                    explanationText.setText("AI Error: " + error);
+                });
+            }
+        });
+
+        copyButton.setOnClickListener(v -> copyExplanation(generatedExplanation));
 
         askNewButton.setOnClickListener(v -> {
 
@@ -68,6 +85,19 @@ public class ExplanationActivity extends AppCompatActivity {
 
             finish();
         });
+    }
+
+    private void saveToHistory(String question, String explanation){
+
+        HistoryItem item = new HistoryItem();
+        item.type = "Explanation";
+        item.text = question;
+        item.result = explanation;
+        item.timestamp = System.currentTimeMillis();
+
+        AppDatabase.getInstance(this)
+                .historyDao()
+                .insert(item);
     }
 
     private void copyExplanation(String text){

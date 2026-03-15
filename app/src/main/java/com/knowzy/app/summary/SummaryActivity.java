@@ -11,8 +11,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.knowzy.app.R;
 import com.knowzy.app.scanner.ScannerActivity;
 import com.knowzy.app.utils.AIHelper;
+import com.knowzy.app.utils.AIResponseCallback;
 import com.knowzy.app.data.AppDatabase;
 import com.knowzy.app.data.HistoryItem;
+import com.knowzy.app.utils.TextStreamer;
 
 import android.widget.Button;
 import android.widget.TextView;
@@ -25,6 +27,8 @@ public class SummaryActivity extends AppCompatActivity {
     Button copyButton;
     Button scanAgainButton;
 
+    String generatedSummary = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
@@ -36,29 +40,42 @@ public class SummaryActivity extends AppCompatActivity {
         copyButton = findViewById(R.id.copySummary);
         scanAgainButton = findViewById(R.id.scanAgain);
 
-        String text = getIntent().getStringExtra("SCANNED_TEXT");
+        String temp = getIntent().getStringExtra("SCANNED_TEXT");
 
-        if(text == null) text = "No text received";
+        if(temp == null) temp = "No text received";
+
+        final String text = temp;
 
         scannedText.setText(text);
 
-        // Generate summary using AIHelper
-        String summary = AIHelper.generateSummary(text);
+        summaryText.setText("Generating summary...");
 
-        summaryText.setText(summary);
+        AIHelper.generateSummary(text, new AIResponseCallback() {
 
-        // Save to database
-        HistoryItem item = new HistoryItem();
-        item.type = "Summary";
-        item.text = text;
-        item.result = summary;
-        item.timestamp = System.currentTimeMillis();
+            @Override
+            public void onSuccess(String result) {
 
-        AppDatabase.getInstance(this)
-                .historyDao()
-                .insert(item);
+                runOnUiThread(() -> {
 
-        copyButton.setOnClickListener(v -> copySummary(summary));
+                    generatedSummary = result;
+
+                    TextStreamer.stream(summaryText, result, 10);;
+
+                    saveToHistory(text, result);
+                });
+            }
+
+            @Override
+            public void onError(String error) {
+
+                runOnUiThread(() -> {
+
+                    summaryText.setText("AI Error: " + error);
+                });
+            }
+        });
+
+        copyButton.setOnClickListener(v -> copySummary(generatedSummary));
 
         scanAgainButton.setOnClickListener(v -> {
 
@@ -68,6 +85,19 @@ public class SummaryActivity extends AppCompatActivity {
 
             finish();
         });
+    }
+
+    private void saveToHistory(String text, String summary){
+
+        HistoryItem item = new HistoryItem();
+        item.type = "Summary";
+        item.text = text;
+        item.result = summary;
+        item.timestamp = System.currentTimeMillis();
+
+        AppDatabase.getInstance(this)
+                .historyDao()
+                .insert(item);
     }
 
     private void copySummary(String text){

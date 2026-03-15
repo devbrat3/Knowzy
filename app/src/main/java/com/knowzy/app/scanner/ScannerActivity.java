@@ -3,23 +3,35 @@ package com.knowzy.app.scanner;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
-import android.widget.Button;
+import android.provider.MediaStore;
+import android.view.View;
+import android.widget.ImageButton;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.camera.core.*;
+import androidx.camera.core.Camera;
+import androidx.camera.core.CameraSelector;
+import androidx.camera.core.ImageCapture;
+import androidx.camera.core.ImageCaptureException;
+import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 import com.google.mlkit.vision.text.Text;
+
 import com.knowzy.app.R;
 import com.knowzy.app.summary.SummaryActivity;
 import com.knowzy.app.explanation.ExplanationActivity;
@@ -30,12 +42,20 @@ import java.util.concurrent.ExecutionException;
 public class ScannerActivity extends AppCompatActivity {
 
     private PreviewView previewView;
-    private Button captureButton;
-    private ImageCapture imageCapture;
+    private ImageButton captureButton;
+    private ImageButton flashButton;
+    private ImageButton galleryButton;
+    private ProgressBar processingIndicator;
 
+    private ImageCapture imageCapture;
+    private Camera camera;
+
+    private boolean flashEnabled = false;
     private String mode;
 
     private static final int CAMERA_PERMISSION_CODE = 100;
+
+    private ActivityResultLauncher<Intent> galleryLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,12 +65,14 @@ public class ScannerActivity extends AppCompatActivity {
 
         previewView = findViewById(R.id.cameraPreview);
         captureButton = findViewById(R.id.captureButton);
+        flashButton = findViewById(R.id.btnFlash);
+        galleryButton = findViewById(R.id.btnGallery);
+        processingIndicator = findViewById(R.id.processingIndicator);
 
         mode = getIntent().getStringExtra("MODE");
+        if (mode == null) mode = "SUMMARY";
 
-        if(mode == null) mode = "SUMMARY";
-
-        if(checkPermission()){
+        if (checkPermission()) {
             startCamera();
         } else {
             ActivityCompat.requestPermissions(
@@ -61,16 +83,20 @@ public class ScannerActivity extends AppCompatActivity {
         }
 
         captureButton.setOnClickListener(v -> takePhoto());
+        flashButton.setOnClickListener(v -> toggleFlash());
+        galleryButton.setOnClickListener(v -> openGallery());
+
+        setupGalleryLauncher();
     }
 
-    private boolean checkPermission(){
+    private boolean checkPermission() {
         return ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED;
     }
 
-    private void startCamera(){
+    private void startCamera() {
 
         ListenableFuture<ProcessCameraProvider> cameraProviderFuture =
                 ProcessCameraProvider.getInstance(this);
@@ -82,22 +108,20 @@ public class ScannerActivity extends AppCompatActivity {
                 ProcessCameraProvider cameraProvider =
                         cameraProviderFuture.get();
 
-                Preview preview =
-                        new Preview.Builder().build();
-
-                preview.setSurfaceProvider(
-                        previewView.getSurfaceProvider()
-                );
+                Preview preview = new Preview.Builder().build();
+                preview.setSurfaceProvider(previewView.getSurfaceProvider());
 
                 imageCapture =
-                        new ImageCapture.Builder().build();
+                        new ImageCapture.Builder()
+                                .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                                .build();
 
                 CameraSelector cameraSelector =
                         CameraSelector.DEFAULT_BACK_CAMERA;
 
                 cameraProvider.unbindAll();
 
-                cameraProvider.bindToLifecycle(
+                camera = cameraProvider.bindToLifecycle(
                         this,
                         cameraSelector,
                         preview,
@@ -111,11 +135,24 @@ public class ScannerActivity extends AppCompatActivity {
         }, ContextCompat.getMainExecutor(this));
     }
 
-    private void takePhoto(){
+    private void toggleFlash() {
+
+        if (camera == null) return;
+
+        flashEnabled = !flashEnabled;
+
+        camera.getCameraControl().enableTorch(flashEnabled);
+    }
+
+    private void takePhoto() {
+
+        if (imageCapture == null) return;
+
+        processingIndicator.setVisibility(View.VISIBLE);
 
         File photoFile = new File(
                 getExternalFilesDir(null),
-                "scan.jpg"
+                "scan_" + System.currentTimeMillis() + ".jpg"
         );
 
         ImageCapture.OutputFileOptions outputOptions =
@@ -131,13 +168,21 @@ public class ScannerActivity extends AppCompatActivity {
                             @NonNull ImageCapture.OutputFileResults outputFileResults
                     ) {
 
-                        processImage(photoFile);
+                        processingIndicator.setVisibility(View.GONE);
+
+                        Intent intent = new Intent(ScannerActivity.this, PreviewActivity.class);
+                        intent.putExtra("IMAGE_PATH", photoFile.toURI().toString());
+                        intent.putExtra("MODE", mode);
+
+                        startActivity(intent);
                     }
 
                     @Override
                     public void onError(
                             @NonNull ImageCaptureException exception
                     ) {
+
+                        processingIndicator.setVisibility(View.GONE);
 
                         Toast.makeText(
                                 ScannerActivity.this,
@@ -149,55 +194,83 @@ public class ScannerActivity extends AppCompatActivity {
         );
     }
 
-    private void processImage(File file){
+    private void openGallery() {
 
-        try{
+        Intent intent = new Intent(
+                Intent.ACTION_PICK,
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        );
 
-            InputImage image =
-                    InputImage.fromFilePath(this,
-                            android.net.Uri.fromFile(file));
-
-            var recognizer =
-                    TextRecognition.getClient(
-                            TextRecognizerOptions.DEFAULT_OPTIONS
-                    );
-
-            recognizer.process(image)
-                    .addOnSuccessListener(this::handleText)
-                    .addOnFailureListener(e ->
-                            Toast.makeText(this,"OCR failed",Toast.LENGTH_SHORT).show()
-                    );
-
-        } catch (Exception e){
-            e.printStackTrace();
-        }
+        galleryLauncher.launch(intent);
     }
 
-    private void handleText(Text result){
+    private void setupGalleryLauncher() {
+
+        galleryLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+
+                        Uri imageUri = result.getData().getData();
+
+                        if (imageUri != null) {
+
+                            processingIndicator.setVisibility(View.VISIBLE);
+
+                            try {
+
+                                InputImage image =
+                                        InputImage.fromFilePath(this, imageUri);
+
+                                TextRecognizer recognizer =
+                                        TextRecognition.getClient(
+                                                TextRecognizerOptions.DEFAULT_OPTIONS
+                                        );
+
+                                recognizer.process(image)
+                                        .addOnSuccessListener(this::handleText)
+                                        .addOnFailureListener(e -> {
+
+                                            processingIndicator.setVisibility(View.GONE);
+
+                                            Toast.makeText(
+                                                    this,
+                                                    "OCR failed",
+                                                    Toast.LENGTH_SHORT
+                                            ).show();
+                                        });
+
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+                }
+        );
+    }
+
+    private void handleText(Text result) {
+
+        processingIndicator.setVisibility(View.GONE);
 
         String text = result.getText();
 
-        if(text.isEmpty()){
-            Toast.makeText(this,"No text detected",Toast.LENGTH_SHORT).show();
+        if (text.isEmpty()) {
+            Toast.makeText(this, "No text detected", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if(mode.equals("SUMMARY")){
+        if (mode.equals("SUMMARY")) {
 
-            Intent intent =
-                    new Intent(this, SummaryActivity.class);
-
+            Intent intent = new Intent(this, SummaryActivity.class);
             intent.putExtra("SCANNED_TEXT", text);
-
             startActivity(intent);
 
         } else {
 
-            Intent intent =
-                    new Intent(this, ExplanationActivity.class);
-
+            Intent intent = new Intent(this, ExplanationActivity.class);
             intent.putExtra("QUESTION_TEXT", text);
-
             startActivity(intent);
         }
     }
