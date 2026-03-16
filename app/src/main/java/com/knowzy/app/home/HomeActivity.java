@@ -13,10 +13,10 @@ import com.google.android.material.card.MaterialCardView;
 
 public class HomeActivity extends AppCompatActivity {
 
-    MaterialCardView scanDocument;
-    MaterialCardView scanQuestion;
-    MaterialCardView history;
-    MaterialCardView settings;
+    private MaterialCardView scanDocument;
+    private MaterialCardView scanQuestion;
+    private MaterialCardView history;
+    private MaterialCardView settings;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,26 +24,23 @@ public class HomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
 
+        initViews();
+        initListeners();
+    }
+
+    private void initViews() {
+
         scanDocument = findViewById(R.id.btnScanDocument);
         scanQuestion = findViewById(R.id.btnScanQuestion);
         history = findViewById(R.id.btnHistory);
         settings = findViewById(R.id.btnSettings);
+    }
 
-        scanDocument.setOnClickListener(v -> {
+    private void initListeners() {
 
-            Intent intent = new Intent(this, ScannerActivity.class);
-            intent.putExtra("MODE", "SUMMARY");
-            startActivity(intent);
+        scanDocument.setOnClickListener(v -> openScanner("SUMMARY"));
 
-        });
-
-        scanQuestion.setOnClickListener(v -> {
-
-            Intent intent = new Intent(this, ScannerActivity.class);
-            intent.putExtra("MODE", "EXPLAIN");
-            startActivity(intent);
-
-        });
+        scanQuestion.setOnClickListener(v -> openScanner("EXPLAIN"));
 
         history.setOnClickListener(v ->
                 startActivity(new Intent(this, HistoryActivity.class))
@@ -52,5 +49,12 @@ public class HomeActivity extends AppCompatActivity {
         settings.setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class))
         );
+    }
+
+    private void openScanner(String mode) {
+
+        Intent intent = new Intent(this, ScannerActivity.class);
+        intent.putExtra("MODE", mode);
+        startActivity(intent);
     }
 }

@@ -1,8 +1,10 @@
 package com.knowzy.app.utils;
 
+import androidx.annotation.NonNull;
+
 public interface AIResponseCallback {
 
-    void onSuccess(String result);
+    void onSuccess(@NonNull String result);
 
-    void onError(String error);
+    void onError(@NonNull String error);
 }

@@ -13,6 +13,9 @@ import androidx.appcompat.app.AppCompatDelegate;
 import com.knowzy.app.R;
 import com.knowzy.app.data.AppDatabase;
 
+import java.io.File;
+import java.util.concurrent.Executors;
+
 public class SettingsActivity extends AppCompatActivity {
 
     private Switch darkModeSwitch;
@@ -45,19 +48,16 @@ public class SettingsActivity extends AppCompatActivity {
 
             preferences.edit().putBoolean("dark_mode", isChecked).apply();
 
-            if(isChecked){
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-            } else {
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-            }
-
+            AppCompatDelegate.setDefaultNightMode(
+                    isChecked ?
+                            AppCompatDelegate.MODE_NIGHT_YES :
+                            AppCompatDelegate.MODE_NIGHT_NO
+            );
         });
 
-        voiceSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-
-            preferences.edit().putBoolean("voice_enabled", isChecked).apply();
-
-        });
+        voiceSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
+                preferences.edit().putBoolean("voice_enabled", isChecked).apply()
+        );
 
         exportButton.setOnClickListener(v ->
                 Toast.makeText(this,"Export feature coming soon",Toast.LENGTH_SHORT).show()
@@ -91,11 +91,36 @@ public class SettingsActivity extends AppCompatActivity {
 
     private void clearHistory(){
 
-        AppDatabase
-                .getInstance(this)
-                .historyDao()
-                .clearAll();
+        Executors.newSingleThreadExecutor().execute(() -> {
 
-        Toast.makeText(this,"History cleared",Toast.LENGTH_SHORT).show();
+            AppDatabase
+                    .getInstance(getApplicationContext())
+                    .historyDao()
+                    .clearAll();
+
+            clearScanCache();
+
+            runOnUiThread(() ->
+                    Toast.makeText(this,"History cleared",Toast.LENGTH_SHORT).show()
+            );
+        });
+    }
+
+    private void clearScanCache(){
+
+        File dir = getExternalFilesDir(null);
+
+        if(dir == null) return;
+
+        File[] files = dir.listFiles();
+
+        if(files == null) return;
+
+        for(File file : files){
+
+            if(file.getName().startsWith("scan_")){
+                file.delete();
+            }
+        }
     }
 }

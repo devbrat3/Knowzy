@@ -2,11 +2,7 @@ package com.knowzy.app.utils;
 
 public class AIHelper {
 
-    /*
-     * =========================
-     * SUMMARY GENERATION
-     * =========================
-     */
+    private static final int MAX_INPUT_LENGTH = 3500;
 
     public static void generateSummary(String text, AIResponseCallback callback) {
 
@@ -15,31 +11,32 @@ public class AIHelper {
             return;
         }
 
-        String prompt =
-                "Summarize the following study material clearly for a student:\n\n" + text;
+        final String sanitizedText = sanitize(text);
 
-        GrokService.sendPrompt(prompt, new AIResponseCallback() {
+        String prompt =
+                "Summarize the following study material for a student. "
+                        + "Keep it short, clear, and in bullet points.\n\n"
+                        + sanitizedText;
+
+        GeminiService.sendPrompt(prompt, new AIResponseCallback() {
 
             @Override
             public void onSuccess(String result) {
-                callback.onSuccess(result);
+
+                if (result != null && !result.trim().isEmpty()) {
+                    callback.onSuccess(result.trim());
+                } else {
+                    callback.onSuccess(generateOfflineSummary(sanitizedText));
+                }
             }
 
             @Override
             public void onError(String error) {
 
-                // Fallback to offline summary
-                callback.onSuccess(generateOfflineSummary(text));
+                callback.onSuccess(generateOfflineSummary(sanitizedText));
             }
         });
     }
-
-
-    /*
-     * =========================
-     * EXPLANATION GENERATION
-     * =========================
-     */
 
     public static void generateExplanation(String question, AIResponseCallback callback) {
 
@@ -48,49 +45,59 @@ public class AIHelper {
             return;
         }
 
-        String prompt =
-                "Explain the following question clearly for a student:\n\n" + question;
+        final String sanitizedQuestion = sanitize(question);
 
-        GrokService.sendPrompt(prompt, new AIResponseCallback() {
+        String prompt =
+                "Explain this question step-by-step in simple language for a student:\n\n"
+                        + sanitizedQuestion;
+
+        GeminiService.sendPrompt(prompt, new AIResponseCallback() {
 
             @Override
             public void onSuccess(String result) {
-                callback.onSuccess(result);
+
+                if (result != null && !result.trim().isEmpty()) {
+                    callback.onSuccess(result.trim());
+                } else {
+                    callback.onSuccess(generateOfflineExplanation(sanitizedQuestion));
+                }
             }
 
             @Override
             public void onError(String error) {
 
-                // Fallback explanation
-                callback.onSuccess(generateOfflineExplanation(question));
+                callback.onSuccess(generateOfflineExplanation(sanitizedQuestion));
             }
         });
     }
 
+    private static String sanitize(String text) {
 
-    /*
-     * =========================
-     * OFFLINE SUMMARY
-     * =========================
-     */
+        text = text.replace("\n", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
+
+        if (text.length() > MAX_INPUT_LENGTH) {
+            text = text.substring(0, MAX_INPUT_LENGTH);
+        }
+
+        return text;
+    }
 
     private static String generateOfflineSummary(String text) {
-
-        text = text.replace("\n", " ").trim();
 
         String[] sentences = text.split("\\.");
 
         StringBuilder summary = new StringBuilder();
-
         int count = 0;
 
         for (String sentence : sentences) {
 
-            if (sentence.trim().length() > 20) {
+            String s = sentence.trim();
 
-                summary.append("• ")
-                        .append(sentence.trim())
-                        .append(".\n");
+            if (s.length() > 20) {
+
+                summary.append("• ").append(s).append(".\n");
 
                 count++;
 
@@ -99,25 +106,17 @@ public class AIHelper {
         }
 
         if (summary.length() == 0) {
-            return text.length() > 200 ? text.substring(0,200) + "..." : text;
+            return text.length() > 200 ? text.substring(0, 200) + "..." : text;
         }
 
         return summary.toString();
     }
 
-
-    /*
-     * =========================
-     * OFFLINE EXPLANATION
-     * =========================
-     */
-
-    private static String generateOfflineExplanation(String question){
+    private static String generateOfflineExplanation(String question) {
 
         return "Explanation:\n\n"
-                + "The question appears to be about:\n\n"
                 + question
                 + "\n\nKey Idea:\n"
-                + "This topic involves understanding the concept behind the question.";
+                + "This topic requires understanding the core concept behind the question.";
     }
 }

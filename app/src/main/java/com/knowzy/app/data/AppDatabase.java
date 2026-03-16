@@ -6,22 +6,37 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {HistoryItem.class}, version = 1)
+@Database(
+        entities = {HistoryItem.class},
+        version = 1,
+        exportSchema = false
+)
 public abstract class AppDatabase extends RoomDatabase {
 
-    private static AppDatabase instance;
+    private static final String DB_NAME = "knowzy_db";
+
+    private static volatile AppDatabase instance;
 
     public abstract HistoryDao historyDao();
 
-    public static synchronized AppDatabase getInstance(Context context){
+    public static AppDatabase getInstance(Context context) {
 
-        if(instance == null){
+        if (instance == null) {
 
-            instance = Room.databaseBuilder(
-                    context.getApplicationContext(),
-                    AppDatabase.class,
-                    "knowzy_db"
-            ).allowMainThreadQueries().build();
+            synchronized (AppDatabase.class) {
+
+                if (instance == null) {
+
+                    instance = Room.databaseBuilder(
+                                    context.getApplicationContext(),
+                                    AppDatabase.class,
+                                    DB_NAME
+                            )
+                            .fallbackToDestructiveMigration()
+                            .setJournalMode(JournalMode.TRUNCATE)
+                            .build();
+                }
+            }
         }
 
         return instance;

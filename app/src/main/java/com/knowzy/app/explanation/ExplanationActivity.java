@@ -20,14 +20,16 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.concurrent.Executors;
+
 public class ExplanationActivity extends AppCompatActivity {
 
-    TextView questionText;
-    TextView explanationText;
-    Button copyButton;
-    Button askNewButton;
+    private TextView questionText;
+    private TextView explanationText;
+    private Button copyButton;
+    private Button askNewButton;
 
-    String generatedExplanation = "";
+    private String generatedExplanation = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,13 +43,11 @@ public class ExplanationActivity extends AppCompatActivity {
         askNewButton = findViewById(R.id.askNew);
 
         String q = getIntent().getStringExtra("QUESTION_TEXT");
-
-        if(q == null) q = "No question received";
+        if (q == null) q = "No question received";
 
         final String question = q;
 
         questionText.setText(question);
-
         explanationText.setText("Generating explanation...");
 
         AIHelper.generateExplanation(question, new AIResponseCallback() {
@@ -59,7 +59,7 @@ public class ExplanationActivity extends AppCompatActivity {
 
                     generatedExplanation = result;
 
-                    TextStreamer.stream(explanationText, result, 10);
+                    TextStreamer.stream(explanationText, result, 8);
 
                     saveToHistory(question, result);
                 });
@@ -68,10 +68,9 @@ public class ExplanationActivity extends AppCompatActivity {
             @Override
             public void onError(String error) {
 
-                runOnUiThread(() -> {
-
-                    explanationText.setText("AI Error: " + error);
-                });
+                runOnUiThread(() ->
+                        explanationText.setText("AI Error: " + error)
+                );
             }
         });
 
@@ -80,34 +79,43 @@ public class ExplanationActivity extends AppCompatActivity {
         askNewButton.setOnClickListener(v -> {
 
             Intent intent = new Intent(this, ScannerActivity.class);
-            intent.putExtra("MODE","EXPLAIN");
+            intent.putExtra("MODE", "EXPLAIN");
             startActivity(intent);
-
             finish();
         });
     }
 
-    private void saveToHistory(String question, String explanation){
+    private void saveToHistory(String question, String explanation) {
 
-        HistoryItem item = new HistoryItem();
-        item.type = "Explanation";
-        item.text = question;
-        item.result = explanation;
-        item.timestamp = System.currentTimeMillis();
+        Executors.newSingleThreadExecutor().execute(() -> {
 
-        AppDatabase.getInstance(this)
-                .historyDao()
-                .insert(item);
+            HistoryItem item = new HistoryItem(
+                    "Explanation",
+                    question,
+                    explanation,
+                    System.currentTimeMillis()
+            );
+
+            AppDatabase db = AppDatabase.getInstance(getApplicationContext());
+
+            db.historyDao().insert(item);
+            db.historyDao().trimHistory(100);
+        });
     }
 
-    private void copyExplanation(String text){
+    private void copyExplanation(String text) {
+
+        if (text == null || text.isEmpty()) {
+            Toast.makeText(this, "Nothing to copy", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         ClipboardManager clipboard =
-                (ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
+                (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
 
         ClipData clip = ClipData.newPlainText("explanation", text);
         clipboard.setPrimaryClip(clip);
 
-        Toast.makeText(this,"Explanation copied",Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Explanation copied", Toast.LENGTH_SHORT).show();
     }
 }

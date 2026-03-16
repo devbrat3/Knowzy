@@ -6,21 +6,31 @@ import android.widget.TextView;
 
 public class TextStreamer {
 
-    public static void stream(TextView view, String text, int delay){
+    private static final Handler handler = new Handler(Looper.getMainLooper());
 
-        Handler handler = new Handler(Looper.getMainLooper());
+    public static void stream(TextView view, String text, int delay) {
+
+        if (view == null || text == null) return;
 
         view.setText("");
 
-        for(int i = 0; i < text.length(); i++){
+        final int length = text.length();
 
-            int index = i;
+        for (int i = 0; i < length; i++) {
 
-            handler.postDelayed(() -> {
+            final int index = i;
 
-                view.append(String.valueOf(text.charAt(index)));
-
-            }, delay * i);
+            handler.postDelayed(() ->
+                            view.append(String.valueOf(text.charAt(index))),
+                    (long) delay * i
+            );
         }
+    }
+
+    public static void instant(TextView view, String text) {
+
+        if (view == null) return;
+
+        handler.post(() -> view.setText(text));
     }
 }

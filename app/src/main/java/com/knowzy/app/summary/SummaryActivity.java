@@ -20,14 +20,16 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.concurrent.Executors;
+
 public class SummaryActivity extends AppCompatActivity {
 
-    TextView scannedText;
-    TextView summaryText;
-    Button copyButton;
-    Button scanAgainButton;
+    private TextView scannedText;
+    private TextView summaryText;
+    private Button copyButton;
+    private Button scanAgainButton;
 
-    String generatedSummary = "";
+    private String generatedSummary = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,13 +43,11 @@ public class SummaryActivity extends AppCompatActivity {
         scanAgainButton = findViewById(R.id.scanAgain);
 
         String temp = getIntent().getStringExtra("SCANNED_TEXT");
-
-        if(temp == null) temp = "No text received";
+        if (temp == null) temp = "No text received";
 
         final String text = temp;
 
         scannedText.setText(text);
-
         summaryText.setText("Generating summary...");
 
         AIHelper.generateSummary(text, new AIResponseCallback() {
@@ -59,7 +59,7 @@ public class SummaryActivity extends AppCompatActivity {
 
                     generatedSummary = result;
 
-                    TextStreamer.stream(summaryText, result, 10);;
+                    TextStreamer.stream(summaryText, result, 8);
 
                     saveToHistory(text, result);
                 });
@@ -68,10 +68,9 @@ public class SummaryActivity extends AppCompatActivity {
             @Override
             public void onError(String error) {
 
-                runOnUiThread(() -> {
-
-                    summaryText.setText("AI Error: " + error);
-                });
+                runOnUiThread(() ->
+                        summaryText.setText("AI Error: " + error)
+                );
             }
         });
 
@@ -80,34 +79,43 @@ public class SummaryActivity extends AppCompatActivity {
         scanAgainButton.setOnClickListener(v -> {
 
             Intent intent = new Intent(this, ScannerActivity.class);
-            intent.putExtra("MODE","SUMMARY");
+            intent.putExtra("MODE", "SUMMARY");
             startActivity(intent);
-
             finish();
         });
     }
 
-    private void saveToHistory(String text, String summary){
+    private void saveToHistory(String text, String summary) {
 
-        HistoryItem item = new HistoryItem();
-        item.type = "Summary";
-        item.text = text;
-        item.result = summary;
-        item.timestamp = System.currentTimeMillis();
+        Executors.newSingleThreadExecutor().execute(() -> {
 
-        AppDatabase.getInstance(this)
-                .historyDao()
-                .insert(item);
+            HistoryItem item = new HistoryItem(
+                    "Summary",
+                    text,
+                    summary,
+                    System.currentTimeMillis()
+            );
+
+            AppDatabase db = AppDatabase.getInstance(getApplicationContext());
+
+            db.historyDao().insert(item);
+            db.historyDao().trimHistory(100);
+        });
     }
 
-    private void copySummary(String text){
+    private void copySummary(String text) {
+
+        if (text == null || text.isEmpty()) {
+            Toast.makeText(this, "Nothing to copy", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         ClipboardManager clipboard =
-                (ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
+                (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
 
         ClipData clip = ClipData.newPlainText("summary", text);
         clipboard.setPrimaryClip(clip);
 
-        Toast.makeText(this,"Summary copied",Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Summary copied", Toast.LENGTH_SHORT).show();
     }
 }

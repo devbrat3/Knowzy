@@ -6,11 +6,14 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.util.Size;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.Camera;
@@ -22,8 +25,6 @@ import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.mlkit.vision.common.InputImage;
@@ -72,6 +73,8 @@ public class ScannerActivity extends AppCompatActivity {
         mode = getIntent().getStringExtra("MODE");
         if (mode == null) mode = "SUMMARY";
 
+        clearOldScans();
+
         if (checkPermission()) {
             startCamera();
         } else {
@@ -114,6 +117,8 @@ public class ScannerActivity extends AppCompatActivity {
                 imageCapture =
                         new ImageCapture.Builder()
                                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                                .setTargetResolution(new Size(1280, 720))
+                                .setJpegQuality(85)
                                 .build();
 
                 CameraSelector cameraSelector =
@@ -152,7 +157,7 @@ public class ScannerActivity extends AppCompatActivity {
 
         File photoFile = new File(
                 getExternalFilesDir(null),
-                "scan_" + System.currentTimeMillis() + ".jpg"
+                "scan_temp.jpg"
         );
 
         ImageCapture.OutputFileOptions outputOptions =
@@ -170,7 +175,9 @@ public class ScannerActivity extends AppCompatActivity {
 
                         processingIndicator.setVisibility(View.GONE);
 
-                        Intent intent = new Intent(ScannerActivity.this, PreviewActivity.class);
+                        Intent intent =
+                                new Intent(ScannerActivity.this, PreviewActivity.class);
+
                         intent.putExtra("IMAGE_PATH", photoFile.toURI().toString());
                         intent.putExtra("MODE", mode);
 
@@ -256,12 +263,12 @@ public class ScannerActivity extends AppCompatActivity {
 
         String text = result.getText();
 
-        if (text.isEmpty()) {
+        if (text == null || text.trim().isEmpty()) {
             Toast.makeText(this, "No text detected", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if (mode.equals("SUMMARY")) {
+        if ("SUMMARY".equals(mode)) {
 
             Intent intent = new Intent(this, SummaryActivity.class);
             intent.putExtra("SCANNED_TEXT", text);
@@ -272,6 +279,24 @@ public class ScannerActivity extends AppCompatActivity {
             Intent intent = new Intent(this, ExplanationActivity.class);
             intent.putExtra("QUESTION_TEXT", text);
             startActivity(intent);
+        }
+    }
+
+    private void clearOldScans() {
+
+        File dir = getExternalFilesDir(null);
+        if (dir == null) return;
+
+        File[] files = dir.listFiles();
+        if (files == null) return;
+
+        for (File file : files) {
+
+            if (file.getName().startsWith("scan_")
+                    || file.getName().equals("scan_temp.jpg")) {
+
+                file.delete();
+            }
         }
     }
 }

@@ -10,13 +10,15 @@ import com.knowzy.app.R;
 import com.knowzy.app.data.AppDatabase;
 import com.knowzy.app.data.HistoryItem;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executors;
 
 public class HistoryActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
     private HistoryAdapter adapter;
-    private List<HistoryItem> historyList;
+    private final List<HistoryItem> historyList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,15 +28,27 @@ public class HistoryActivity extends AppCompatActivity {
 
         recyclerView = findViewById(R.id.historyRecycler);
 
-        // Load history from Room database
-        historyList = AppDatabase
-                .getInstance(this)
-                .historyDao()
-                .getAll();
-
-        adapter = new HistoryAdapter(historyList);
-
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new HistoryAdapter(historyList);
         recyclerView.setAdapter(adapter);
+
+        loadHistory();
+    }
+
+    private void loadHistory() {
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+
+            List<HistoryItem> data = AppDatabase
+                    .getInstance(getApplicationContext())
+                    .historyDao()
+                    .getAll();
+
+            runOnUiThread(() -> {
+                historyList.clear();
+                historyList.addAll(data);
+                adapter.notifyDataSetChanged();
+            });
+        });
     }
 }
