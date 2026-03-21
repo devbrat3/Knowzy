@@ -5,11 +5,11 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.knowzy.app.R;
-import com.knowzy.app.scanner.ScannerActivity;
-import com.knowzy.app.history.HistoryActivity;
-import com.knowzy.app.settings.SettingsActivity;
 import com.google.android.material.card.MaterialCardView;
+import com.knowzy.app.R;
+import com.knowzy.app.history.HistoryActivity;
+import com.knowzy.app.scanner.ScannerActivity;
+import com.knowzy.app.settings.SettingsActivity;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -25,7 +25,7 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
 
         initViews();
-        initListeners();
+        setupClickListeners();
     }
 
     private void initViews() {
@@ -36,7 +36,7 @@ public class HomeActivity extends AppCompatActivity {
         settings = findViewById(R.id.btnSettings);
     }
 
-    private void initListeners() {
+    private void setupClickListeners() {
 
         scanDocument.setOnClickListener(v -> openScanner("SUMMARY"));
 

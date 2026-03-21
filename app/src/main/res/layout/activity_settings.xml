@@ -2,105 +2,107 @@
 
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#0F172A"
+    android:fillViewport="true">
 
     <LinearLayout
-        android:orientation="vertical"
-        android:padding="20dp"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
 
-        <!-- Title -->
-
+        <!-- TITLE -->
         <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:text="Settings"
             android:textSize="26sp"
             android:textStyle="bold"
-            android:layout_marginBottom="20dp"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="10dp"/>
+
+        <!-- APPEARANCE -->
+        <TextView
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:text="Appearance"
+            android:textColor="#AFCBFF"
+            android:textStyle="bold"
+            android:layout_marginTop="20dp"/>
 
-        <!-- Dark Mode -->
-
-        <LinearLayout
-            android:orientation="horizontal"
-            android:layout_marginBottom="16dp"
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchDarkMode"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:text="Dark Mode"
+            android:textColor="#FFFFFF"
+            android:paddingVertical="10dp"/>
 
-            <TextView
-                android:text="Dark Mode"
-                android:textSize="16sp"
-                android:layout_weight="1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"/>
-
-            <Switch
-                android:id="@+id/switchDarkMode"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
-        </LinearLayout>
-
-        <!-- Voice Explanation -->
-
-        <LinearLayout
-            android:orientation="horizontal"
-            android:layout_marginBottom="16dp"
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchVoice"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:text="Voice Mode"
+            android:textColor="#FFFFFF"
+            android:paddingVertical="10dp"/>
 
-            <TextView
-                android:text="Voice Explanation"
-                android:textSize="16sp"
-                android:layout_weight="1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"/>
+        <!-- AI FEATURES -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AI Features"
+            android:textColor="#AFCBFF"
+            android:textStyle="bold"
+            android:layout_marginTop="20dp"/>
 
-            <Switch
-                android:id="@+id/switchVoice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
-        </LinearLayout>
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchStreaming"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Streaming Mode"
+            android:textColor="#FFFFFF"
+            android:paddingVertical="10dp"/>
 
-        <!-- Export Notes -->
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchAutoClean"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Auto Clean Images"
+            android:textColor="#FFFFFF"
+            android:paddingVertical="10dp"/>
+
+        <!-- ACTIONS -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Actions"
+            android:textColor="#AFCBFF"
+            android:textStyle="bold"
+            android:layout_marginTop="20dp"/>
 
         <Button
             android:id="@+id/btnExport"
-            android:text="Export Notes"
-            android:layout_marginTop="10dp"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-
-        <!-- Share Notes -->
+            android:layout_height="wrap_content"
+            android:text="Export as PDF"
+            android:layout_marginTop="10dp"/>
 
         <Button
             android:id="@+id/btnShare"
-            android:text="Share Notes"
-            android:layout_marginTop="10dp"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-
-        <!-- Clear History -->
+            android:layout_height="wrap_content"
+            android:text="Share App"
+            android:layout_marginTop="10dp"/>
 
         <Button
             android:id="@+id/btnClearHistory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:text="Clear History"
             android:layout_marginTop="10dp"
-            android:backgroundTint="#FF5252"
-            android:textColor="#FFFFFF"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-
-        <!-- Version -->
-
-        <TextView
-            android:text="Knowzy v1.0"
-            android:textSize="14sp"
-            android:layout_marginTop="30dp"
-            android:textColor="#888888"
-            android:layout_gravity="center"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+            android:backgroundTint="#EF4444"
+            android:textColor="#FFFFFF"/>
 
     </LinearLayout>
 

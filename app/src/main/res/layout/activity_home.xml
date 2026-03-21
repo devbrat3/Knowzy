@@ -4,93 +4,102 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
     android:background="@drawable/animated_gradient">
 
     <LinearLayout
-        android:orientation="vertical"
-        android:padding="24dp"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="26dp">
+
+        <!-- APP TITLE -->
 
         <TextView
-            android:text="Smart Study Scanner"
-            android:textSize="28sp"
-            android:textStyle="bold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Knowzy"
             android:textColor="#FFFFFF"
-            android:layout_marginTop="40dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+            android:textSize="36sp"
+            android:textStyle="bold"
+            android:layout_marginTop="40dp"/>
 
         <TextView
-            android:text="Scan documents and get instant summaries or explanations"
-            android:textColor="#DCE9FF"
-            android:textSize="14sp"
-            android:layout_marginTop="6dp"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:text="Scan • Learn • Understand"
+            android:textColor="#D7E6FF"
+            android:textSize="16sp"
+            android:layout_marginTop="6dp"/>
+
+
+        <!-- MAIN ACTION CARD -->
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/btnScanDocument"
             android:layout_width="match_parent"
-            android:layout_height="96dp"
-            android:layout_marginTop="48dp"
+            android:layout_height="150dp"
+            android:layout_marginTop="40dp"
             android:clickable="true"
             android:focusable="true"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="6dp">
+            app:cardCornerRadius="26dp"
+            app:cardElevation="10dp">
 
             <LinearLayout
-                android:orientation="vertical"
-                android:padding="20dp"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="match_parent"
+                android:padding="24dp"
+                android:orientation="vertical"
+                android:gravity="center_vertical">
 
                 <TextView
-                    android:text="📄 Scan Document"
-                    android:textSize="18sp"
+                    android:text="📄 Scan Study Notes"
+                    android:textSize="22sp"
                     android:textStyle="bold"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"/>
 
                 <TextView
-                    android:text="Generate a summary from textbooks or notes"
-                    android:textSize="14sp"
-                    android:layout_marginTop="4dp"
+                    android:text="Instant AI summaries from textbooks or notes"
+                    android:textSize="15sp"
+                    android:layout_marginTop="8dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"/>
 
             </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
+
+
+        <!-- QUESTION CARD -->
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/btnScanQuestion"
             android:layout_width="match_parent"
-            android:layout_height="96dp"
-            android:layout_marginTop="16dp"
+            android:layout_height="150dp"
+            android:layout_marginTop="20dp"
             android:clickable="true"
             android:focusable="true"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="6dp">
+            app:cardCornerRadius="26dp"
+            app:cardElevation="10dp">
 
             <LinearLayout
-                android:orientation="vertical"
-                android:padding="20dp"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="match_parent"
+                android:padding="24dp"
+                android:orientation="vertical"
+                android:gravity="center_vertical">
 
                 <TextView
-                    android:text="❓ Scan Question"
-                    android:textSize="18sp"
+                    android:text="❓ Scan Questions"
+                    android:textSize="22sp"
                     android:textStyle="bold"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"/>
 
                 <TextView
-                    android:text="Explain doubts instantly with AI"
-                    android:textSize="14sp"
-                    android:layout_marginTop="4dp"
+                    android:text="Get instant AI explanations and solutions"
+                    android:textSize="15sp"
+                    android:layout_marginTop="8dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"/>
 
@@ -98,31 +107,54 @@
 
         </com.google.android.material.card.MaterialCardView>
 
+
+        <!-- QUICK TOOLS TITLE -->
+
+        <TextView
+            android:text="Quick Tools"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginTop="30dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+
+
+        <!-- QUICK TOOL ROW -->
+
         <LinearLayout
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <!-- HISTORY -->
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnHistory"
                 android:layout_width="0dp"
-                android:layout_height="88dp"
+                android:layout_height="110dp"
                 android:layout_weight="1"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="12dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="6dp">
 
                 <LinearLayout
-                    android:gravity="center"
-                    android:orientation="vertical"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical">
 
                     <TextView
-                        android:text="📜 History"
+                        android:text="📜"
+                        android:textSize="30sp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+
+                    <TextView
+                        android:text="History"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:layout_width="wrap_content"
@@ -132,25 +164,33 @@
 
             </com.google.android.material.card.MaterialCardView>
 
+
+            <!-- SETTINGS -->
+
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/btnSettings"
                 android:layout_width="0dp"
-                android:layout_height="88dp"
+                android:layout_height="110dp"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardCornerRadius="16dp"
+                app:cardCornerRadius="20dp"
                 app:cardElevation="6dp">
 
                 <LinearLayout
-                    android:gravity="center"
-                    android:orientation="vertical"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical">
 
                     <TextView
-                        android:text="⚙ Settings"
+                        android:text="⚙"
+                        android:textSize="30sp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+
+                    <TextView
+                        android:text="Settings"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:layout_width="wrap_content"
